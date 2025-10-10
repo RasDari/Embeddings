@@ -57,7 +57,7 @@ def parse_text_by_double_newlines(file_path):
             text_match = text_pattern.findall(block.strip())
 
             for type_, text, tags in text_match:
-
+                print(text)
                 item = {
                     'topic': current_topic,
                     'subtopic': current_subtopic,

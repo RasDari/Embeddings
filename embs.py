@@ -30,7 +30,7 @@ def clear_db(client, collection):
 
         # Создание новой коллекции
         client.create_collection(
-            collection_name = collection_name,
+            collection_name = collection,
             vectors_config = models.VectorParams(
                 size = vSize, distance = models.Distance.COSINE
             )
@@ -85,13 +85,6 @@ def db_from_chunks(chunks_path, client, collection,
         if not update:
             clear_db(client, collection)
             vSize = len(vectors[0].vector)
-
-            client.create_collection(
-                collection_name=collection,
-                vectors_config=models.VectorParams(
-                    size=vSize, distance=models.Distance.COSINE
-                )
-            )
 
         client.upsert(
             collection_name=collection,
@@ -149,14 +142,7 @@ def db_no_vectors(chunks_path, client, collection, new_collection = False, updat
             )
         if not update:
             clear_db(client, collection)
-            vSize = len(vectors[0].vector)
-
-            client.create_collection(
-                collection_name=collection,
-                vectors_config=models.VectorParams(
-                    size=vSize, distance=models.Distance.COSINE
-                )
-            )
+            vSize = len(points[0].vector)
 
         client.upsert(
             collection_name=collection,
