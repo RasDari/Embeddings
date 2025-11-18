@@ -1,6 +1,8 @@
 from market_funcs import *
 
 data = get_all_bonds('liquidity >: 35 and (complexities.id : 0 or complexities.id : 1 or complexities.id : 2)')
+flt = "bond.currency:'RUB' and priceReturn>:24.03 and creditRating>:7 and liquidity>:40"
+data = get_all_bonds(flt)
 
 data_cur = [data.query('currency == "' + cur + '"')
     for cur in set(data['currency'])]

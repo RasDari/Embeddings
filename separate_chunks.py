@@ -17,14 +17,20 @@ def parse_text_by_double_newlines(file_path):
     for i, paragraph in enumerate(paras):
         if paragraph.style.name == 'Heading 1':  # Проверка стиля заголовка
             texts.append('#' + paragraph.text)
+            texts.append('')
         elif paragraph.style.name == 'Heading 2':  # Проверка стиля заголовка
             texts.append('##' + paragraph.text)
+            texts.append('')
         elif paragraph.style.name == 'Heading 3':  # Проверка стиля заголовка
             texts.append('###' + paragraph.text)
+            texts.append('')
         else:
-            texts.append(paragraph.text)
+            texts.append(paragraph.text.strip())
 
-    text = "\n".join(texts)
+    text = "\n".join(texts).replace('[type:', '\n[type:')
+    with open('text.txt', 'w', encoding='utf-8') as f:
+        f.write(text)
+
 
     # Разделяем по двум или более переносам строк
     blocks = re.split(r'\n\s*\n', text)
@@ -32,7 +38,7 @@ def parse_text_by_double_newlines(file_path):
 
     # Регулярные выражения для поиска заголовков
     header_pattern = re.compile(r'^(?P<hashes>#{1,3})(?P<name>.+)', re.MULTILINE)
-    text_pattern = re.compile(r'\[type:(.+?)\](.*?)\[tags:(.+?)\]', re.IGNORECASE | re.DOTALL)
+    text_pattern = re.compile(r'\[type:(.+?)\](.*?)(?:\s*\n\[tags:(.+?)\])?$', re.IGNORECASE | re.DOTALL)
 
     current_topic = None
     current_subtopic = None
@@ -44,27 +50,26 @@ def parse_text_by_double_newlines(file_path):
         if header_match:
             for hash, name in header_match:
                 if hash == '#':
-                    current_topic = name
+                    current_topic = name.strip()
                     current_subtopic = None
                     current_subtopic_name = None
                 elif hash == '##':
-                    current_subtopic = name
+                    current_subtopic = name.strip()
                     current_subtopic_name = None
                 elif hash == '###':
-                    current_subtopic_name = name
+                    current_subtopic_name = name.strip()
 
         else:
             text_match = text_pattern.findall(block.strip())
 
             for type_, text, tags in text_match:
-                print(text)
                 item = {
                     'topic': current_topic,
                     'subtopic': current_subtopic,
                     'subtopic_name': current_subtopic_name,
                     'tag': tags.split(', '),
-                    'type': type_,
-                    'text': text.strip()
+                    'type': type_.strip(),
+                    'text': text.strip().replace('[tags:]', '')
                 }
 
                 result.append(item)
@@ -79,4 +84,3 @@ with open('chunks.json', 'w', encoding = 'utf-8') as f:
 
 with open('format.json', 'w', encoding = 'utf-8') as f:
     json.dump([d for d in json_list if d['type'] == 'Format'], f, ensure_ascii = False, indent = 2)
-

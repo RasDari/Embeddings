@@ -172,7 +172,7 @@ qdrant_url = "https://6d5eaa1f-d15d-4690-bad4-ee78cbfa1651.us-east4-0.gcp.cloud.
 qdrant = QdrantClient(
     url = qdrant_url,
     api_key = qdrant_api_key,
-    check_compatibility=False,
+    check_compatibility = False,
     verify = False
 )
 

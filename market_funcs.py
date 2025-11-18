@@ -49,11 +49,26 @@ def find_clusters(data):
 
 
 def get_all_bonds(flt):
-    url = "https://api.dohod.local/analytics-management-service/bonds-integrator-service/bonds"
-    params = {
+    url = "https://test-api.dohod.local/analytics-management-service/bonds-integrator-service/bonds/flex"
+
+    fields_out = ['nameShortHde', 'isin', 'price', 'currency', 'yearsToMaturity',
+         'priceReturn', 'couponRate', 'currentYield', 'volMedian',
+         'duration', 'bestScore', 'estimationRating', '']
+
+    payload = {
         "filter": flt,
+        "fields": ','.join(fields_out)
     }
-    n_bonds = requests.get(url, params=params, verify=False).json()['totalElements']
+    headers = {
+        "accept": "*/*",
+        "Content-Type": 'application/json'
+    }
+    params = {}
+
+    n_bonds = requests.post(url,
+                            json = payload,
+                            headers = headers,
+                            verify = False).json()['totalElements']
 
     result = pd.DataFrame()
     pages = []
@@ -61,11 +76,11 @@ def get_all_bonds(flt):
     while len(result) < n_bonds:
         #print(len(result), n_bonds)
         params['page'] = page
-        resp = requests.get(
-            url,
-            params = params,
-            verify = False
-        )
+        resp = requests.post(url,
+                             json = payload,
+                             headers = headers,
+                             params=params,
+                             verify = False)
         page += 1
 
         data = pd.DataFrame(
@@ -76,10 +91,11 @@ def get_all_bonds(flt):
 
     print(f'FOUND {result.shape[0]} BONDS')
     #return result
-    return result[
-            ['nameShortHde', 'isin', 'price', 'currency', 'yearsToMaturity',
-             'priceReturn', 'couponRate', 'currentYield', 'volMedian', 'duration']
-        ].dropna(subset = ['price', 'priceReturn']).sort_values('priceReturn')
+    try:
+        return result.dropna(subset=['price', 'priceReturn']).sort_values('priceReturn')
+    except:
+        return result
+
 
 
 def get_final_clusters(data_filtered):
